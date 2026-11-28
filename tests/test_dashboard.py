@@ -98,3 +98,23 @@ class DashboardTests(unittest.TestCase):
         self.assertNotIn('Disk /', text)
         self.assertNotIn('\x1b[', text)
         self.assertTrue(all(len(line) <= 40 for line in text.splitlines()))
+
+    def test_dashboard_title_shows_provider_then_location_without_hostname_or_role(self):
+        config = {'provider': 'Example Hosting', 'location': 'Paris, France', 'role': 'Edge Proxy'}
+        for compact, plain, expected in (
+            (False, False, 'Example Hosting • Paris, France'),
+            (True, False, 'FLOWVY • Example Hosting • Paris, France'),
+            (False, True, 'FLOWVY | Example Hosting | Paris, France'),
+        ):
+            with self.subTest(compact=compact, plain=plain):
+                text = render_dashboard({**config, 'compact': compact}, {'host': 'example-host'},
+                                        {}, {}, {}, width=80, plain=plain, color=False)
+                self.assertIn(expected, text.splitlines())
+                self.assertNotIn('example-host', text)
+                self.assertNotIn('Edge Proxy', text)
+
+    def test_dashboard_title_with_only_location_has_no_separator(self):
+        text = render_dashboard({'location': 'Paris, France'}, {'host': 'example-host'},
+                                {}, {}, {}, width=80, color=False)
+        self.assertIn('Paris, France', text.splitlines())
+        self.assertNotIn('example-host', text)

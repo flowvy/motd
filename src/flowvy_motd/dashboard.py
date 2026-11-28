@@ -154,14 +154,15 @@ def render_dashboard(config, metrics, network, components, probes, *, width=80, 
 
     if not compact:
         lines.extend(tint(line, 'accent') for line in LOGO.splitlines())
-        lines.append('')
-    host = metrics.get('host', 'Server')
     meta = ' | ' if plain else ' · '
-    title = meta.join(filter(None, ('FLOWVY' if compact else '', host, config.get('role'))))
-    lines.append(tint(fit(title, width, plain), 'accent'))
-    host_info = meta.join(filter(None, (config.get('location'), config.get('provider'))))
-    if host_info and not compact:
-        lines.append(fit(host_info, width, plain))
+    title_separator = ' | ' if plain else ' • '
+    title = title_separator.join(filter(None, (
+        'FLOWVY' if compact else '', config.get('provider'), config.get('location'),
+    )))
+    if title:
+        if not compact:
+            lines.append('')
+        lines.append(tint(fit(title, width, plain), 'accent'))
 
     if not compact:
         heading('SYSTEM')

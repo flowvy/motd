@@ -207,9 +207,9 @@ class ScreenLayoutTests(unittest.TestCase):
     @patch.dict(cli.os.environ, {"TERM": "dumb"})
     @patch.object(cli, "snapshot", return_value=({"host": "edge", "os": "Debian"}, {}, {}, {}))
     def test_plain_terminal_keeps_an_ascii_dashboard(self, snapshot):
-        result = cli.preview_prompt({})
+        result = cli.preview_prompt({"provider": "Example", "location": "Paris"})
         self.assertTrue(result.isascii())
-        self.assertIn("FLOWVY | edge", result)
+        self.assertIn("FLOWVY | Example | Paris", result)
         self.assertNotIn("\x1b", result)
 
 
